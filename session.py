@@ -36,7 +36,7 @@ def save_session(ctx):
 @contextmanager
 def session(login=False):
     ROOT.mkdir(parents=True,exist_ok=True)
-    lock = portalocker.Lock(str(ROOT / "session.lock"),timeout=20)
+    lock = portalocker.Lock(str(ROOT / "session.lock"),timeout=50)
     try: lock.acquire()
     except portalocker.exceptions.LockException:
         raise RuntimeError("The isolated browser is busy. Finish sign-in or wait for the other command.")

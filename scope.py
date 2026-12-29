@@ -1,7 +1,7 @@
 """Personal document access boundary shared by every command."""
 import re
 from urllib.parse import urlsplit
-from session import BASE,START,save_session
+from session import START,save_session
 
 ID=r"[0-9a-f]{24}"
 NO_TEAM=re.compile(r"(?:\bFRC[\W_]*(?:team[\W_]*)?\d+\b|\b\d+[\W_]*(?:FRC|classroom|team)\b)",re.I)

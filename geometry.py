@@ -1,8 +1,6 @@
 """Inspect geometry from a normal UI STEP download. All identifiers are local."""
-from pathlib import Path
 from itertools import combinations
 from hashlib import sha256
-import math
 
 def xyz(vec):
     return [round(x,9) for x in vec.toTuple()]

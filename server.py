@@ -2,13 +2,15 @@
 import asyncio
 import base64
 import json
+import sys
+import subprocess
 from pathlib import Path
 from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 from playwright.sync_api import Error as BrowserError
 from scope import guard
-from worker import dispatch, SUPPORTED
+from worker import SUPPORTED
 
 HERE=Path(__file__).resolve().parent
 SCHEMAS=json.loads((HERE/"schemas.json").read_text(encoding="utf8"))
@@ -31,7 +33,14 @@ async def tools():
 def run(name,args):
     guard(args)
     if name not in SUPPORTED: raise ValueError("Unsupported operation. No browser opened.")
-    return dispatch(name,args)
+    # Isolate Playwright and the native geometry kernel from MCP's stdin reader.
+    proc=subprocess.run([sys.executable,str(HERE/'job.py')],input=json.dumps([name,args]),
+        text=True,encoding='utf8',capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),
+        timeout=300,cwd=HERE)
+    if not proc.stdout.strip():raise RuntimeError("Worker stopped. Verify any pending change.")
+    result=json.loads(proc.stdout.strip().splitlines()[-1])
+    if 'failure' in result:raise ValueError(result['failure'])
+    return result['data']
 
 def reply(result,error=False):
     parts=[]
@@ -46,7 +55,7 @@ async def call(name,arguments):
     try:
         output=await asyncio.to_thread(run,name,arguments)
         return reply(output)
-    except BrowserError as e:
+    except BrowserError:
         msg="Browser action failed or timed out. Confirm sign-in and check the live result before retrying any write."
     except (ValueError,RuntimeError) as e:
         msg=str(e)[:550]

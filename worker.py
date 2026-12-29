@@ -8,6 +8,12 @@ from scope import home,personal_links,guard,assert_target,ids
 from geometry import inspect_step
 
 SUPPORTED={
+ "add_assembly_instance":"Insert one exact named part from a verified same-document Part Studio at the default location.",
+ "delete_feature":"Delete only the final Part Studio feature by exact visible name. Use only with explicit permission.",
+ "create_extrude":"Forward blind extrusion of a named sketch. Supply a literal depth in inches.",
+ "create_sketch_rectangle":"Sketch an axis-aligned rectangle from [0,0] on a clear standard plane, inches. Literal dimensions only.",
+ "create_sketch_circle":"Sketch an origin-centered circle on a clear standard plane, radius in inches.",
+ "create_sketch_line":"Sketch a horizontal or vertical line starting at [0,0], in inches.",
  "get_variables":"Inspect the editable numeric rows of a personal Variable Studio.",
  "set_variable":"Set a literal length with units in a Variable Studio. Reads back the saved value.",
  "list_documents":"List personal Owned by me documents from the browser.",
@@ -48,7 +54,7 @@ def visible_names(p,sel):
     return [v.strip() for v in p.locator(sel).all_inner_texts() if v.strip()
             and not (sel==PART and re.fullmatch(r"Parts \(\d+\)",v.strip()))]
 def exact(p,sel,label):
-    loc=p.locator(sel).filter(has_text=re.compile("^"+re.escape(label)+"$"))
+    loc=p.locator(sel).filter(has_text=re.compile(r"^\s*"+re.escape(label)+r"\s*$"))
     if loc.count()!=1:raise ValueError("A unique visible name is required. Refresh the tree.")
     return loc
 def until(p,fn,seconds=15):
@@ -205,7 +211,8 @@ def move(p,a):
         raise ValueError("Feature count changed. Read get_features before a relative move.")
     def solids(path):return cq.importers.importStep(str(path)).solids().vals()
     exact(p,PART,a['partId'])
-    original=export(p,a)
+    whole={k:v for k,v in a.items() if k!='partId'}
+    original=export(p,whole)
     p.reload(wait_until='domcontentloaded')
     ready(p,a)
     old=solids(original)
@@ -213,27 +220,37 @@ def move(p,a):
     button(p,re.compile("^Search tools")).click()
     search=p.get_by_role('textbox',name='Search tools',exact=True)
     search.fill('Transform')
-    text(p,"Transform").first.wait_for()
+    text(p,"Transform").filter(visible=True).first.wait_for()
     search.press('Enter')
-    text(p,'Translate by line').click()
-    p.get_by_role('option',name='Translate by XYZ',exact=True).click()
-    if text(p,a["partId"]).count()<2:raise RuntimeError("Selected part not confirmed.")
-    if p.get_by_role('checkbox',name='Copy part',exact=True).is_checked():raise ValueError("Copy enabled.")
-    inputs=p.locator('input.os-param-number:visible')
-    if inputs.count()!=3: raise ValueError("Expected three XYZ values.")
-    for i,v in enumerate(delta):
-        field=inputs.nth(i)
-        field.click()
-        field.fill(f"{v:.12g} mm")
-        field.press("Tab")
-    assert_target(p,a)
-    p.locator(OK).click()
-    p.locator(OK).wait_for(state="hidden")
+    try:
+        text(p,'Translate by line').click()
+        p.get_by_role('option',name='Translate by XYZ',exact=True).click()
+        p.locator('input.os-param-number:visible').nth(2).wait_for()
+        if text(p,a["partId"]).count()<2:raise RuntimeError("Selected part not confirmed.")
+        if p.get_by_role('checkbox',name='Copy part',exact=True).is_checked():raise ValueError("Copy enabled.")
+        inputs=p.locator('input.os-param-number:visible')
+        if inputs.count()!=3: raise ValueError("Expected three XYZ values.")
+        for i,v in enumerate(delta):
+            field=inputs.nth(i)
+            field.click()
+            field.fill(f"{v:.12g} mm")
+            field.press("Tab")
+        p.wait_for_timeout(500)
+        for i,v in enumerate(delta):
+            if not re.fullmatch(r"-?[0-9.]+\s*mm",inputs.nth(i).input_value()) or abs(float(inputs.nth(i).input_value().replace('mm',''))-v)>1e-6:
+                raise ValueError("UI units or value mismatch. Transform not accepted.")
+        assert_target(p,a)
+        p.locator(OK).click()
+        p.locator(OK).wait_for(state="hidden")
+    except Exception:
+        cancel=p.locator('[role=dialog] .ns-dialog-button-cancel')
+        if cancel.is_visible():cancel.click()
+        raise
     p.wait_for_timeout(850)
     p.reload(wait_until="domcontentloaded")
     ready(p,a)
     until(p,lambda:len(visible_names(p,FEATURE))==a['expectedFeatureCount']+1)
-    final=export(p,a)
+    final=export(p,whole)
     new=solids(final)
     if len(old)!=len(new):raise RuntimeError("Solid count changed. Inspect before retrying.")
     def same(x,y):
@@ -281,6 +298,20 @@ def dispatch(name,a):
         guard(active)
         def require(*allowed):
             if kind not in allowed:raise ValueError(f"Wrong element type {kind}. Expected {allowed}.")
+        if name=="add_assembly_instance":
+            require('ASSEMBLY')
+            return insert(p,a)
+        if name=="delete_feature":
+            require('PARTSTUDIO')
+            return remove_last_feature(p,a)
+        if name=="create_extrude":
+            from model import extrude
+            require('PARTSTUDIO')
+            return extrude(p,a)
+        if name.startswith("create_sketch_"):
+            from model import sketch
+            require('PARTSTUDIO')
+            return sketch(p,a,name)
         if name in ("get_variables","set_variable"):
             require("VARIABLESTUDIO")
             return variables(p,a,name=="set_variable")
@@ -334,11 +365,12 @@ def variables(p,a,write):
     if len(matches)!=1:raise RuntimeError("Expected exactly one length row. Inspect table.")
     row=rows.nth(matches[0])
     field=row.locator('input.os-param-number')
-    field.click()
+    row.locator('.os-td').filter(has=p.locator('input.os-param-number')).dblclick()
     field.fill(a["expression"])
     field.press("Tab")
     if "description" in a:
         desc=row.locator('input.os-param-text').last
+        row.locator('.os-td').filter(has=p.locator('input.os-param-text')).last.dblclick()
         desc.fill(a['description'])
         desc.press('Tab')
     p.wait_for_timeout(1000)
@@ -350,3 +382,53 @@ def variables(p,a,write):
     if len(found)!=1 or abs(mm(found[0]['value'])-value)>1e-6 or any(v not in after for v in before if v['name']!=name):
         raise RuntimeError("Check Variable Studio. Readback does not match.")
     return dict(verified=True,variable=found[0])
+
+def insert(p,a):
+    if a.get('isAssembly') or not a.get("partId"):raise ValueError("Choose one named Part Studio solid.")
+    source=a["partStudioElementId"]
+    if not re.fullmatch(r'[a-f0-9]{24}',source):raise ValueError("Expected a Part Studio tab ID.")
+    dest=p.url
+    p.goto(dest.split("/e/")[0]+"/e/"+source,wait_until="domcontentloaded")
+    ready(p,dict(a,elementId=source))
+    studio=tab_info(p.locator(ACTIVE))
+    if studio['type']!='PARTSTUDIO':raise ValueError("Part Studio required.")
+    guard(studio)
+    exact(p,PART,a['partId'])
+    p.goto(dest,wait_until="domcontentloaded")
+    ready(p,a)
+    def count():
+        label=p.get_by_text(re.compile(r'^Instances \(\d+\)$')).first.inner_text()
+        return int(re.search(r'\d+',label)[0])
+    before=count()
+    text(p,"Insert").first.click()
+    text(p,"Insert parts and assemblies").first.wait_for()
+    group=p.locator(".select-item-parent-group:visible").filter(
+        has=p.locator(".os-select-item-insertable-name").filter(has_text=re.compile("^"+re.escape(studio["name"])+"$")))
+    group.wait_for()
+    item=group.locator('.child-item .select-item-dialog-item-name').filter(has_text=re.compile(r"^\s*"+re.escape(a['partId'])+r"\s*$"))
+    item.wait_for()
+    assert_target(p,a)
+    item.click()
+    p.wait_for_timeout(650)
+    p.locator(OK).click()
+    p.locator(OK).wait_for(state="hidden")
+    until(p,lambda:count()==before+1)
+    p.wait_for_timeout(650)
+    p.reload(wait_until='domcontentloaded')
+    ready(p,a)
+    until(p,lambda:count()==before+1)
+    return {"verifiedCount":before+1,"source":source,"part":a['partId'],"rows":visible_names(p,'.os-list-item-name:visible')}
+
+def remove_last_feature(p,a):
+    before=visible_names(p,FEATURE)
+    if not before or before[-1]!=a['featureId']:raise ValueError("Only a unique final Part Studio feature can be deleted.")
+    target=exact(p,FEATURE,a["featureId"])
+    target.click(button='right')
+    assert_target(p,a)
+    exact(p,'.context-menu-item-span:visible','Delete').click()
+    until(p,lambda:visible_names(p,FEATURE)==before[:-1])
+    p.wait_for_timeout(900)
+    p.reload(wait_until='domcontentloaded')
+    ready(p,a)
+    if visible_names(p,FEATURE)!=before[:-1]:raise RuntimeError("Deletion readback failed. Inspect feature tree.")
+    return {"deleted":a['featureId'],"features":before[:-1]}

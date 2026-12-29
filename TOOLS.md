@@ -1,16 +1,22 @@
 # Tool status
 
-25 of 48 reference names have handlers. This counts implementations, not successful live tests or full argument compatibility. Tools that have no handler are not advertised. See README for safety and scope.
+31 of 48 reference names have handlers. This counts implementations, not successful live tests or full argument compatibility. Tools that have no handler are not advertised. See README for safety and scope.
 
 | Tool | Current behavior |
 | --- | --- |
+| `add_assembly_instance` | Insert one exact named part from a verified same-document Part Studio at the default location. |
 | `capture_assembly_screenshot` | Save a PNG of the current assembly viewport. |
 | `capture_part_studio_screenshot` | Save a PNG of the current Part Studio viewport. |
 | `check_assembly_interference` | Check common volume between exported assembly solids. |
 | `create_assembly` | Add and name an empty Assembly. |
 | `create_document` | Create a personal document in Owned by me. No sharing or public creation. |
+| `create_extrude` | Forward blind extrusion of a named sketch. Supply a literal depth in inches. |
 | `create_part_studio` | Add and name an empty Part Studio. |
+| `create_sketch_circle` | Sketch an origin-centered circle on a clear standard plane, radius in inches. |
+| `create_sketch_line` | Sketch a horizontal or vertical line starting at [0,0], in inches. |
+| `create_sketch_rectangle` | Sketch an axis-aligned rectangle from [0,0] on a clear standard plane, inches. Literal dimensions only. |
 | `create_variable_studio` | Add and name an empty Variable Studio. |
+| `delete_feature` | Delete only the final Part Studio feature by exact visible name. Use only with explicit permission. |
 | `export_assembly` | Download an assembly through the Export dialog. |
 | `export_part_studio` | Download a Part Studio via its visible Export dialog. |
 | `find_part_studios` | Locate personal workspace Part Studios, returning their browser IDs. |
@@ -33,13 +39,11 @@
 
 ## Unavailable
 
-* `add_assembly_instance`
 * `align_instance_to_face`
 * `create_boolean`
 * `create_chamfer`
 * `create_circular_pattern`
 * `create_cylindrical_mate`
-* `create_extrude`
 * `create_fastened_mate`
 * `create_fillet`
 * `create_linear_pattern`
@@ -47,12 +51,8 @@
 * `create_revolute_mate`
 * `create_revolve`
 * `create_sketch_arc`
-* `create_sketch_circle`
-* `create_sketch_line`
-* `create_sketch_rectangle`
 * `create_slider_mate`
 * `create_thicken`
-* `delete_feature`
 * `eval_featurescript`
 * `set_instance_position`
 * `transform_instance`
