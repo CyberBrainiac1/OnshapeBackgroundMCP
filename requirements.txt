@@ -1,0 +1,6 @@
+mcp==1.30.0
+playwright==1.63.0
+portalocker==4.5.0
+pywin32>=306
+cadquery==2.8.0
+Pillow>=10

@@ -1,0 +1,1956 @@
+{
+  "create_sketch_rectangle": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Sketch name",
+        "default": "Sketch"
+      },
+      "plane": {
+        "type": "string",
+        "enum": [
+          "Front",
+          "Top",
+          "Right"
+        ],
+        "description": "Sketch plane",
+        "default": "Front"
+      },
+      "corner1": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "First corner [x, y] in inches"
+      },
+      "corner2": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Second corner [x, y] in inches"
+      },
+      "variableWidth": {
+        "type": "string",
+        "description": "Optional variable name for width"
+      },
+      "variableHeight": {
+        "type": "string",
+        "description": "Optional variable name for height"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "corner1",
+      "corner2"
+    ]
+  },
+  "create_extrude": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Extrude name",
+        "default": "Extrude"
+      },
+      "sketchFeatureId": {
+        "type": "string",
+        "description": "ID of sketch to extrude"
+      },
+      "depth": {
+        "type": "number",
+        "description": "Extrude depth in inches"
+      },
+      "variableDepth": {
+        "type": "string",
+        "description": "Optional variable name for depth"
+      },
+      "operationType": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "ADD",
+          "REMOVE",
+          "INTERSECT"
+        ],
+        "description": "Extrude operation type",
+        "default": "NEW"
+      },
+      "oppositeDirection": {
+        "type": "boolean",
+        "description": "Extrude away from the sketch plane's default normal direction instead of along it",
+        "default": false
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "sketchFeatureId",
+      "depth"
+    ]
+  },
+  "create_thicken": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Thicken name",
+        "default": "Thicken"
+      },
+      "sketchFeatureId": {
+        "type": "string",
+        "description": "ID of sketch to thicken"
+      },
+      "thickness": {
+        "type": "number",
+        "description": "Thickness in inches"
+      },
+      "variableThickness": {
+        "type": "string",
+        "description": "Optional variable name for thickness"
+      },
+      "operationType": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "ADD",
+          "REMOVE",
+          "INTERSECT"
+        ],
+        "description": "Thicken operation type",
+        "default": "NEW"
+      },
+      "midplane": {
+        "type": "boolean",
+        "description": "Thicken symmetrically from sketch plane",
+        "default": false
+      },
+      "oppositeDirection": {
+        "type": "boolean",
+        "description": "Thicken in opposite direction",
+        "default": false
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "sketchFeatureId",
+      "thickness"
+    ]
+  },
+  "create_variable_studio": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name for the new Variable Studio"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "name"
+    ]
+  },
+  "get_variables": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Variable Studio element ID (create one with create_variable_studio)"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "set_variable": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Variable Studio element ID (create one with create_variable_studio)"
+      },
+      "name": {
+        "type": "string",
+        "description": "Variable name"
+      },
+      "expression": {
+        "type": "string",
+        "description": "Variable expression (e.g., '0.75 in')"
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional variable description"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "name",
+      "expression"
+    ]
+  },
+  "get_features": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "delete_feature": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio or Assembly element ID"
+      },
+      "featureId": {
+        "type": "string",
+        "description": "Feature ID to delete"
+      },
+      "elementType": {
+        "type": "string",
+        "enum": [
+          "PARTSTUDIO",
+          "ASSEMBLY"
+        ],
+        "description": "Type of element containing the feature",
+        "default": "PARTSTUDIO"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "featureId"
+    ]
+  },
+  "list_documents": {
+    "type": "object",
+    "properties": {
+      "filterType": {
+        "type": "string",
+        "enum": [
+          "all",
+          "owned",
+          "created",
+          "shared"
+        ],
+        "description": "Filter documents by type",
+        "default": "all"
+      },
+      "sortBy": {
+        "type": "string",
+        "enum": [
+          "name",
+          "modifiedAt",
+          "createdAt"
+        ],
+        "description": "Sort field",
+        "default": "modifiedAt"
+      },
+      "sortOrder": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort order",
+        "default": "desc"
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of documents to return",
+        "default": 20
+      }
+    }
+  },
+  "search_documents": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query string"
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of results",
+        "default": 20
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "get_document": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      }
+    },
+    "required": [
+      "documentId"
+    ]
+  },
+  "get_document_summary": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      }
+    },
+    "required": [
+      "documentId"
+    ]
+  },
+  "find_part_studios": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "namePattern": {
+        "type": "string",
+        "description": "Optional name pattern to filter by (case-insensitive)"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId"
+    ]
+  },
+  "get_parts": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "get_elements": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementType": {
+        "type": "string",
+        "description": "Optional filter by element type (e.g., 'PARTSTUDIO', 'ASSEMBLY')"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId"
+    ]
+  },
+  "get_assembly": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "create_document": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Name for the new document"
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description for the document"
+      },
+      "isPublic": {
+        "type": "boolean",
+        "description": "Whether the document should be public. Defaults to true: free Onshape accounts can only create public documents and get HTTP 409 otherwise",
+        "default": true
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "create_part_studio": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name for the new Part Studio"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "name"
+    ]
+  },
+  "create_assembly": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name for the new Assembly"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "name"
+    ]
+  },
+  "add_assembly_instance": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "partStudioElementId": {
+        "type": "string",
+        "description": "Element ID of the Part Studio or Assembly to instance"
+      },
+      "partId": {
+        "type": "string",
+        "description": "Optional specific part ID. If omitted, instances entire Part Studio."
+      },
+      "isAssembly": {
+        "type": "boolean",
+        "description": "Whether to instance an assembly (vs a part studio)",
+        "default": false
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "partStudioElementId"
+    ]
+  },
+  "transform_instance": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "instanceId": {
+        "type": "string",
+        "description": "Instance ID to transform"
+      },
+      "translateX": {
+        "type": "number",
+        "description": "X translation in inches",
+        "default": 0
+      },
+      "translateY": {
+        "type": "number",
+        "description": "Y translation in inches",
+        "default": 0
+      },
+      "translateZ": {
+        "type": "number",
+        "description": "Z translation in inches",
+        "default": 0
+      },
+      "rotateX": {
+        "type": "number",
+        "description": "X rotation in degrees",
+        "default": 0
+      },
+      "rotateY": {
+        "type": "number",
+        "description": "Y rotation in degrees",
+        "default": 0
+      },
+      "rotateZ": {
+        "type": "number",
+        "description": "Z rotation in degrees",
+        "default": 0
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "instanceId"
+    ]
+  },
+  "create_fastened_mate": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Mate name",
+        "default": "Fastened mate"
+      },
+      "firstInstanceId": {
+        "type": "string",
+        "description": "First instance ID"
+      },
+      "secondInstanceId": {
+        "type": "string",
+        "description": "Second instance ID"
+      },
+      "firstFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the first instance (from body details)"
+      },
+      "secondFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the second instance (from body details)"
+      },
+      "firstOffsetX": {
+        "type": "number",
+        "description": "First connector X offset from face center in inches",
+        "default": 0
+      },
+      "firstOffsetY": {
+        "type": "number",
+        "description": "First connector Y offset from face center in inches",
+        "default": 0
+      },
+      "firstOffsetZ": {
+        "type": "number",
+        "description": "First connector Z offset (along face normal) in inches",
+        "default": 0
+      },
+      "secondOffsetX": {
+        "type": "number",
+        "description": "Second connector X offset from face center in inches",
+        "default": 0
+      },
+      "secondOffsetY": {
+        "type": "number",
+        "description": "Second connector Y offset from face center in inches",
+        "default": 0
+      },
+      "secondOffsetZ": {
+        "type": "number",
+        "description": "Second connector Z offset (along face normal) in inches",
+        "default": 0
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "firstInstanceId",
+      "secondInstanceId",
+      "firstFaceId",
+      "secondFaceId"
+    ]
+  },
+  "create_revolute_mate": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Mate name",
+        "default": "Revolute mate"
+      },
+      "firstInstanceId": {
+        "type": "string",
+        "description": "First instance ID"
+      },
+      "secondInstanceId": {
+        "type": "string",
+        "description": "Second instance ID"
+      },
+      "firstFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the first instance"
+      },
+      "secondFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the second instance"
+      },
+      "minLimit": {
+        "type": "number",
+        "description": "Optional minimum rotation limit in degrees"
+      },
+      "maxLimit": {
+        "type": "number",
+        "description": "Optional maximum rotation limit in degrees"
+      },
+      "firstOffsetX": {
+        "type": "number",
+        "description": "First connector X offset in inches",
+        "default": 0
+      },
+      "firstOffsetY": {
+        "type": "number",
+        "description": "First connector Y offset in inches",
+        "default": 0
+      },
+      "firstOffsetZ": {
+        "type": "number",
+        "description": "First connector Z offset in inches",
+        "default": 0
+      },
+      "secondOffsetX": {
+        "type": "number",
+        "description": "Second connector X offset in inches",
+        "default": 0
+      },
+      "secondOffsetY": {
+        "type": "number",
+        "description": "Second connector Y offset in inches",
+        "default": 0
+      },
+      "secondOffsetZ": {
+        "type": "number",
+        "description": "Second connector Z offset in inches",
+        "default": 0
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "firstInstanceId",
+      "secondInstanceId",
+      "firstFaceId",
+      "secondFaceId"
+    ]
+  },
+  "create_slider_mate": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Mate name",
+        "default": "Slider mate"
+      },
+      "firstInstanceId": {
+        "type": "string",
+        "description": "First instance ID"
+      },
+      "secondInstanceId": {
+        "type": "string",
+        "description": "Second instance ID"
+      },
+      "firstFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the first instance"
+      },
+      "secondFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the second instance"
+      },
+      "minLimit": {
+        "type": "number",
+        "description": "Optional minimum travel limit in inches"
+      },
+      "maxLimit": {
+        "type": "number",
+        "description": "Optional maximum travel limit in inches"
+      },
+      "firstOffsetX": {
+        "type": "number",
+        "description": "First connector X offset in inches",
+        "default": 0
+      },
+      "firstOffsetY": {
+        "type": "number",
+        "description": "First connector Y offset in inches",
+        "default": 0
+      },
+      "firstOffsetZ": {
+        "type": "number",
+        "description": "First connector Z offset in inches",
+        "default": 0
+      },
+      "secondOffsetX": {
+        "type": "number",
+        "description": "Second connector X offset in inches",
+        "default": 0
+      },
+      "secondOffsetY": {
+        "type": "number",
+        "description": "Second connector Y offset in inches",
+        "default": 0
+      },
+      "secondOffsetZ": {
+        "type": "number",
+        "description": "Second connector Z offset in inches",
+        "default": 0
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "firstInstanceId",
+      "secondInstanceId",
+      "firstFaceId",
+      "secondFaceId"
+    ]
+  },
+  "create_cylindrical_mate": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Mate name",
+        "default": "Cylindrical mate"
+      },
+      "firstInstanceId": {
+        "type": "string",
+        "description": "First instance ID"
+      },
+      "secondInstanceId": {
+        "type": "string",
+        "description": "Second instance ID"
+      },
+      "firstFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the first instance"
+      },
+      "secondFaceId": {
+        "type": "string",
+        "description": "Face deterministic ID on the second instance"
+      },
+      "minLimit": {
+        "type": "number",
+        "description": "Optional minimum axial travel limit in inches"
+      },
+      "maxLimit": {
+        "type": "number",
+        "description": "Optional maximum axial travel limit in inches"
+      },
+      "firstOffsetX": {
+        "type": "number",
+        "description": "First connector X offset in inches",
+        "default": 0
+      },
+      "firstOffsetY": {
+        "type": "number",
+        "description": "First connector Y offset in inches",
+        "default": 0
+      },
+      "firstOffsetZ": {
+        "type": "number",
+        "description": "First connector Z offset in inches",
+        "default": 0
+      },
+      "secondOffsetX": {
+        "type": "number",
+        "description": "Second connector X offset in inches",
+        "default": 0
+      },
+      "secondOffsetY": {
+        "type": "number",
+        "description": "Second connector Y offset in inches",
+        "default": 0
+      },
+      "secondOffsetZ": {
+        "type": "number",
+        "description": "Second connector Z offset in inches",
+        "default": 0
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "firstInstanceId",
+      "secondInstanceId",
+      "firstFaceId",
+      "secondFaceId"
+    ]
+  },
+  "create_mate_connector": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "instanceId": {
+        "type": "string",
+        "description": "Instance ID to attach the connector to"
+      },
+      "faceId": {
+        "type": "string",
+        "description": "Face deterministic ID (from Part Studio body details)"
+      },
+      "name": {
+        "type": "string",
+        "description": "Mate connector name",
+        "default": "Mate connector"
+      },
+      "flipPrimary": {
+        "type": "boolean",
+        "description": "Flip the primary (Z) axis direction",
+        "default": false
+      },
+      "secondaryAxisType": {
+        "type": "string",
+        "enum": [
+          "PLUS_X",
+          "PLUS_Y",
+          "MINUS_X",
+          "MINUS_Y"
+        ],
+        "description": "Reorient secondary axis",
+        "default": "PLUS_X"
+      },
+      "offsetX": {
+        "type": "number",
+        "description": "X offset from face center in inches",
+        "default": 0
+      },
+      "offsetY": {
+        "type": "number",
+        "description": "Y offset from face center in inches",
+        "default": 0
+      },
+      "offsetZ": {
+        "type": "number",
+        "description": "Z offset (along face normal) from face center in inches",
+        "default": 0
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "instanceId",
+      "faceId"
+    ]
+  },
+  "create_sketch_circle": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Sketch name",
+        "default": "Sketch"
+      },
+      "plane": {
+        "type": "string",
+        "enum": [
+          "Front",
+          "Top",
+          "Right"
+        ],
+        "description": "Sketch plane",
+        "default": "Front"
+      },
+      "centerX": {
+        "type": "number",
+        "description": "Center X in inches",
+        "default": 0
+      },
+      "centerY": {
+        "type": "number",
+        "description": "Center Y in inches",
+        "default": 0
+      },
+      "radius": {
+        "type": "number",
+        "description": "Radius in inches"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "radius"
+    ]
+  },
+  "create_sketch_line": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Sketch name",
+        "default": "Sketch"
+      },
+      "plane": {
+        "type": "string",
+        "enum": [
+          "Front",
+          "Top",
+          "Right"
+        ],
+        "description": "Sketch plane",
+        "default": "Front"
+      },
+      "startPoint": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Start point [x, y] in inches"
+      },
+      "endPoint": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "End point [x, y] in inches"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "startPoint",
+      "endPoint"
+    ]
+  },
+  "create_sketch_arc": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Sketch name",
+        "default": "Sketch"
+      },
+      "plane": {
+        "type": "string",
+        "enum": [
+          "Front",
+          "Top",
+          "Right"
+        ],
+        "description": "Sketch plane",
+        "default": "Front"
+      },
+      "centerX": {
+        "type": "number",
+        "description": "Center X in inches",
+        "default": 0
+      },
+      "centerY": {
+        "type": "number",
+        "description": "Center Y in inches",
+        "default": 0
+      },
+      "radius": {
+        "type": "number",
+        "description": "Radius in inches"
+      },
+      "startAngle": {
+        "type": "number",
+        "description": "Start angle in degrees (0 = positive X)",
+        "default": 0
+      },
+      "endAngle": {
+        "type": "number",
+        "description": "End angle in degrees",
+        "default": 180
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "radius"
+    ]
+  },
+  "create_fillet": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Fillet name",
+        "default": "Fillet"
+      },
+      "radius": {
+        "type": "number",
+        "description": "Fillet radius in inches"
+      },
+      "edgeIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Deterministic IDs of edges to fillet"
+      },
+      "variableRadius": {
+        "type": "string",
+        "description": "Optional variable name for radius"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "radius",
+      "edgeIds"
+    ]
+  },
+  "create_chamfer": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Chamfer name",
+        "default": "Chamfer"
+      },
+      "distance": {
+        "type": "number",
+        "description": "Chamfer distance in inches"
+      },
+      "edgeIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Deterministic IDs of edges to chamfer"
+      },
+      "variableDistance": {
+        "type": "string",
+        "description": "Optional variable name for distance"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "distance",
+      "edgeIds"
+    ]
+  },
+  "create_revolve": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Revolve name",
+        "default": "Revolve"
+      },
+      "sketchFeatureId": {
+        "type": "string",
+        "description": "ID of sketch to revolve"
+      },
+      "axis": {
+        "type": "string",
+        "enum": [
+          "X",
+          "Y",
+          "Z"
+        ],
+        "description": "Axis of revolution",
+        "default": "Y"
+      },
+      "angle": {
+        "type": "number",
+        "description": "Revolve angle in degrees",
+        "default": 360
+      },
+      "operationType": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "ADD",
+          "REMOVE",
+          "INTERSECT"
+        ],
+        "description": "Revolve operation type",
+        "default": "NEW"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "sketchFeatureId"
+    ]
+  },
+  "create_linear_pattern": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Pattern name",
+        "default": "Linear pattern"
+      },
+      "featureIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Feature IDs to pattern"
+      },
+      "distance": {
+        "type": "number",
+        "description": "Distance between instances in inches"
+      },
+      "count": {
+        "type": "integer",
+        "description": "Total number of instances",
+        "default": 2
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "X",
+          "Y",
+          "Z"
+        ],
+        "description": "Pattern direction axis",
+        "default": "X"
+      },
+      "reapplyFeatures": {
+        "type": "boolean",
+        "description": "Re-run the patterned features per instance (Onshape's 'Reapply features'). Turn on if the pattern fails with PATTERN_SWITCH_TO_PER_INSTANCE because the patterned body was later filleted, chamfered or booleaned",
+        "default": false
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "featureIds",
+      "distance"
+    ]
+  },
+  "create_circular_pattern": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Pattern name",
+        "default": "Circular pattern"
+      },
+      "featureIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Feature IDs to pattern"
+      },
+      "count": {
+        "type": "integer",
+        "description": "Total number of instances"
+      },
+      "angle": {
+        "type": "number",
+        "description": "Total angle spread in degrees",
+        "default": 360
+      },
+      "axis": {
+        "type": "string",
+        "enum": [
+          "X",
+          "Y",
+          "Z"
+        ],
+        "description": "Pattern axis",
+        "default": "Z"
+      },
+      "reapplyFeatures": {
+        "type": "boolean",
+        "description": "Re-run the patterned features per instance (Onshape's 'Reapply features'). Turn on if the pattern fails with PATTERN_SWITCH_TO_PER_INSTANCE because the patterned body was later filleted, chamfered or booleaned",
+        "default": false
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "featureIds",
+      "count"
+    ]
+  },
+  "create_boolean": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Boolean name",
+        "default": "Boolean"
+      },
+      "booleanType": {
+        "type": "string",
+        "enum": [
+          "UNION",
+          "SUBTRACT",
+          "INTERSECT"
+        ],
+        "description": "Boolean operation type"
+      },
+      "toolBodyIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Deterministic IDs of tool bodies"
+      },
+      "targetBodyIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Deterministic IDs of target bodies (for SUBTRACT/INTERSECT)"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "booleanType",
+      "toolBodyIds"
+    ]
+  },
+  "eval_featurescript": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "script": {
+        "type": "string",
+        "description": "FeatureScript lambda expression to evaluate"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "script"
+    ]
+  },
+  "get_bounding_box": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "export_part_studio": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "STL",
+          "STEP",
+          "PARASOLID",
+          "GLTF",
+          "OBJ"
+        ],
+        "description": "Export format",
+        "default": "STL"
+      },
+      "partId": {
+        "type": "string",
+        "description": "Optional specific part ID to export"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "export_assembly": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "STL",
+          "STEP",
+          "GLTF"
+        ],
+        "description": "Export format",
+        "default": "STL"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "capture_part_studio_screenshot": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      },
+      "view": {
+        "type": "string",
+        "description": "iso/isometric, a named view (top/bottom/front/back/left/right), or a raw 12-number view matrix",
+        "default": "iso"
+      },
+      "outputWidth": {
+        "type": "integer",
+        "description": "Image width in pixels",
+        "default": 800
+      },
+      "outputHeight": {
+        "type": "integer",
+        "description": "Image height in pixels",
+        "default": 600
+      },
+      "showAllParts": {
+        "type": "boolean",
+        "description": "Show all parts regardless of visibility settings",
+        "default": true
+      },
+      "outputPath": {
+        "type": "string",
+        "description": "Optional local file path to also save the PNG to"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "capture_assembly_screenshot": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "view": {
+        "type": "string",
+        "description": "iso/isometric, a named view (top/bottom/front/back/left/right), or a raw 12-number view matrix",
+        "default": "iso"
+      },
+      "outputWidth": {
+        "type": "integer",
+        "description": "Image width in pixels",
+        "default": 800
+      },
+      "outputHeight": {
+        "type": "integer",
+        "description": "Image height in pixels",
+        "default": 600
+      },
+      "showAllParts": {
+        "type": "boolean",
+        "description": "Show all parts regardless of visibility settings",
+        "default": true
+      },
+      "outputPath": {
+        "type": "string",
+        "description": "Optional local file path to also save the PNG to"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "check_assembly_interference": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "get_assembly_positions": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "set_instance_position": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "instanceId": {
+        "type": "string",
+        "description": "Instance ID to position"
+      },
+      "x": {
+        "type": "number",
+        "description": "Absolute X position in inches"
+      },
+      "y": {
+        "type": "number",
+        "description": "Absolute Y position in inches"
+      },
+      "z": {
+        "type": "number",
+        "description": "Absolute Z position in inches"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "instanceId",
+      "x",
+      "y",
+      "z"
+    ]
+  },
+  "align_instance_to_face": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "sourceInstanceId": {
+        "type": "string",
+        "description": "Instance ID to move"
+      },
+      "targetInstanceId": {
+        "type": "string",
+        "description": "Instance ID to align against"
+      },
+      "face": {
+        "type": "string",
+        "enum": [
+          "front",
+          "back",
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "description": "Face of target to align source against"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "sourceInstanceId",
+      "targetInstanceId",
+      "face"
+    ]
+  },
+  "get_body_details": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Part Studio element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "get_assembly_features": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId"
+    ]
+  },
+  "get_face_coordinate_system": {
+    "type": "object",
+    "properties": {
+      "documentId": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "workspaceId": {
+        "type": "string",
+        "description": "Workspace ID"
+      },
+      "elementId": {
+        "type": "string",
+        "description": "Assembly element ID"
+      },
+      "instanceId": {
+        "type": "string",
+        "description": "Instance ID containing the face"
+      },
+      "faceId": {
+        "type": "string",
+        "description": "Face deterministic ID (from body details)"
+      }
+    },
+    "required": [
+      "documentId",
+      "workspaceId",
+      "elementId",
+      "instanceId",
+      "faceId"
+    ]
+  }
+}
